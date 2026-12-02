@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Happy Birthday Lois — From Tiffany</title>
+  <title>3D Interactive Birthday Card for Lois</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -18,52 +18,58 @@
 
     body {
       overflow: hidden;
-      background: radial-gradient(circle at center, #1d120d 0%, #090504 100%);
+      background: radial-gradient(circle at center, #1c120d 0%, #090504 100%);
       font-family: 'Plus Jakarta Sans', sans-serif;
       color: #fdf6ec;
-      touch-action: none;
     }
 
     #canvas-container {
       position: fixed;
       inset: 0;
       z-index: 1;
+      cursor: grab;
     }
 
-    /* Soft warm vignette overlay */
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+
+    #canvas-container.pointer-hover {
+      cursor: pointer;
+    }
+
+    /* Warm cinematic vignette overlay */
     .vignette {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 2;
-      background: radial-gradient(circle at center, transparent 46%, rgba(4, 2, 1, 0.78) 100%);
+      background: radial-gradient(circle at center, transparent 48%, rgba(5, 2, 1, 0.78) 100%);
     }
 
-    /* Header HUD */
+    /* Top-left minimalist header */
     .hud-header {
       position: fixed;
       top: 24px;
       left: 28px;
       z-index: 10;
       pointer-events: none;
-      max-width: calc(100vw - 240px);
     }
 
     .hud-header h1 {
       font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(24px, 3.2vw, 34px);
+      font-size: clamp(22px, 3.2vw, 30px);
       font-weight: 700;
-      letter-spacing: 0.02em;
-      color: #ffdfb8;
-      text-shadow: 0 2px 18px rgba(255, 175, 90, 0.35);
-      line-height: 1.15;
+      letter-spacing: 0.03em;
+      color: #ffdfba;
+      text-shadow: 0 2px 16px rgba(255, 175, 90, 0.3);
     }
 
     .hud-header p {
-      font-size: clamp(11.5px, 1.4vw, 13px);
-      color: rgba(253, 246, 236, 0.68);
-      margin-top: 5px;
-      letter-spacing: 0.015em;
+      font-size: 13px;
+      color: rgba(253, 246, 236, 0.72);
+      margin-top: 4px;
+      letter-spacing: 0.02em;
     }
 
     /* Top-right controls */
@@ -73,23 +79,23 @@
       right: 28px;
       z-index: 10;
       display: flex;
-      gap: 10px;
       flex-wrap: wrap;
       justify-content: flex-end;
+      gap: 10px;
     }
 
     .btn {
       background: rgba(28, 18, 13, 0.72);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 210, 155, 0.25);
-      color: #ffdfb8;
-      padding: 10px 16px;
+      border: 1px solid rgba(255, 210, 155, 0.28);
+      color: #ffdfba;
+      padding: 10px 18px;
       border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 600;
+      font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
-      transition: all 0.22s ease;
+      transition: all 0.25s ease;
       display: inline-flex;
       align-items: center;
       gap: 7px;
@@ -97,8 +103,8 @@
     }
 
     .btn:hover {
-      background: rgba(255, 190, 115, 0.2);
-      border-color: rgba(255, 210, 155, 0.55);
+      background: rgba(255, 190, 115, 0.22);
+      border-color: rgba(255, 210, 155, 0.6);
       transform: translateY(-1px);
     }
 
@@ -106,129 +112,73 @@
       transform: translateY(0);
     }
 
-    /* Bottom status pill */
-    .status-pill {
+    /* Bottom centered interactive action bar */
+    .bottom-dock {
       position: fixed;
-      bottom: 24px;
+      bottom: 28px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 10;
       display: flex;
       align-items: center;
-      gap: 11px;
-      padding: 11px 20px;
+      gap: 12px;
+      padding: 8px 10px;
       border-radius: 999px;
-      background: rgba(24, 15, 11, 0.74);
+      background: rgba(24, 15, 11, 0.72);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 210, 155, 0.22);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 22px rgba(255, 165, 75, 0.12);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 24px rgba(255, 165, 75, 0.12);
+    }
+
+    .primary-action-btn {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #1c0f07;
+      border: none;
+      padding: 11px 24px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+    }
+
+    .primary-action-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 22px rgba(245, 158, 11, 0.48);
+    }
+
+    .hint-text {
       font-size: 13px;
-      color: #fae8d4;
+      color: rgba(253, 246, 236, 0.8);
+      padding: 0 14px 0 6px;
       white-space: nowrap;
-      max-width: calc(100vw - 220px);
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .status-dot {
-      width: 9px;
-      height: 9px;
-      flex-shrink: 0;
-      border-radius: 50%;
-      background: #ffb347;
-      box-shadow: 0 0 10px #ffb347;
-      animation: pulse 1.8s infinite ease-in-out;
-    }
-
-    .status-dot.active {
-      background: #6ee7b7;
-      box-shadow: 0 0 12px #6ee7b7;
-    }
-
-    @keyframes pulse {
-      0%, 100% { transform: scale(0.95); opacity: 0.72; }
-      50% { transform: scale(1.22); opacity: 1; }
-    }
-
-    /* Compact webcam hand preview */
-    .webcam-wrapper {
-      position: fixed;
-      bottom: 24px;
-      right: 28px;
-      z-index: 10;
-      width: 152px;
-      height: 114px;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 210, 155, 0.28);
-      background: rgba(15, 9, 6, 0.85);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
-      transition: opacity 0.3s ease;
-    }
-
-    .webcam-wrapper video,
-    .webcam-wrapper canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transform: scaleX(-1);
-    }
-
-    .webcam-label {
-      position: absolute;
-      bottom: 6px;
-      left: 6px;
-      right: 6px;
-      font-size: 10px;
-      font-weight: 500;
-      text-align: center;
-      color: rgba(255, 244, 228, 0.92);
-      background: rgba(0, 0, 0, 0.55);
-      padding: 2px 6px;
-      border-radius: 6px;
-      z-index: 2;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    #input_video {
-      display: none;
     }
 
     @media (max-width: 640px) {
       .hud-header {
         top: 16px;
         left: 16px;
-        max-width: calc(100vw - 32px);
+        right: 16px;
       }
-
       .controls-bar {
         top: auto;
-        bottom: 148px;
-        right: 16px;
-        left: 16px;
-        justify-content: center;
+        bottom: 92px;
+        right: 50%;
+        transform: translateX(50%);
+        width: max-content;
       }
-
-      .status-pill {
-        bottom: 16px;
-        left: 16px;
-        right: 176px;
-        transform: none;
-        max-width: none;
-        font-size: 11.5px;
-        padding: 9px 14px;
+      .bottom-dock {
+        bottom: 20px;
+        width: calc(100% - 32px);
+        max-width: 380px;
+        justify-content: space-between;
       }
-
-      .webcam-wrapper {
-        bottom: 16px;
-        right: 16px;
-        width: 136px;
-        height: 102px;
+      .hint-text {
+        font-size: 12px;
       }
     }
   </style>
@@ -242,36 +192,26 @@
       }
     }
   </script>
-
-  <!-- MediaPipe Hands -->
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
 </head>
 <body>
 
   <div id="canvas-container"></div>
   <div class="vignette"></div>
 
-  <header class="hud-header">
-    <h1>Happy Birthday, Lois</h1>
-    <p>Drag to rotate &bull; Open palm to unfold &bull; Closed fist to fold</p>
-  </header>
+  <div class="hud-header">
+    <h1>A Birthday Wish for Lois</h1>
+    <p>Click the card to open &bull; Drag anywhere to rotate</p>
+  </div>
 
   <div class="controls-bar">
-    <button class="btn" id="toggle-card-btn" type="button">Open Card</button>
+    <button class="btn" id="photos-btn" type="button">Add Photos</button>
+    <input type="file" id="photo-upload-input" accept="image/*" multiple style="display:none" />
     <button class="btn" id="audio-btn" type="button">Sound: On</button>
   </div>
 
-  <div class="status-pill" role="status" aria-live="polite">
-    <span class="status-dot" id="status-dot"></span>
-    <span id="status-text">Starting camera &amp; hand tracking...</span>
-  </div>
-
-  <div class="webcam-wrapper" id="webcam-box">
-    <video id="input_video" playsinline></video>
-    <canvas id="output_canvas"></canvas>
-    <div class="webcam-label" id="gesture-label">Waiting for hand...</div>
+  <div class="bottom-dock">
+    <button class="primary-action-btn" id="toggle-card-btn" type="button">Open Card</button>
+    <span class="hint-text" id="hint-label">Tap card or button to unfold</span>
   </div>
 
   <script type="module">
@@ -282,22 +222,34 @@
     import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 
     // =========================================================================
-    // 1. SYNTHESIZED MUSIC BOX MELODY ("HAPPY BIRTHDAY TO YOU")
+    // CUSTOMIZE PERMANENT PHOTOS FOR GITHUB HOSTING HERE:
+    // Upload up to 4 photos (e.g., photo1.jpg, photo2.jpg, photo3.jpg, photo4.jpg)
+    // into the same folder as index.html in your GitHub repository, then
+    // uncomment the lines below so Lois sees them automatically!
     // =========================================================================
-    class BirthdayMusicBox {
+    const DEFAULT_PHOTO_URLS = [
+      // 'photo1.jpg',
+      // 'photo2.jpg',
+      // 'photo3.jpg',
+      // 'photo4.jpg'
+    ];
+
+    // =========================================================================
+    // 1. WEB AUDIO API: SYNTHESIZED MUSIC BOX ("HAPPY BIRTHDAY TO YOU")
+    // =========================================================================
+    class MusicBoxPlayer {
       constructor() {
         this.ctx = null;
         this.isPlaying = false;
         this.isMuted = false;
-        this.loopTimer = null;
+        this.timerIds = [];
 
         const N = {
           C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23,
           G4: 392.00, A4: 440.00, Bb4: 466.16, C5: 523.25
         };
 
-        // [frequency, durationInBeats]
-        this.notes = [
+        this.melody = [
           [N.C4, 0.75], [N.C4, 0.25], [N.D4, 1.0], [N.C4, 1.0], [N.F4, 1.0], [N.E4, 2.0],
           [N.C4, 0.75], [N.C4, 0.25], [N.D4, 1.0], [N.C4, 1.0], [N.G4, 1.0], [N.F4, 2.0],
           [N.C4, 0.75], [N.C4, 0.25], [N.C5, 1.0], [N.A4, 1.0], [N.F4, 1.0], [N.E4, 1.0], [N.D4, 2.0],
@@ -306,47 +258,43 @@
       }
 
       unlock() {
-        try {
-          if (!this.ctx) {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            this.ctx = new AudioCtx();
-          }
-          if (this.ctx.state === 'suspended') {
-            this.ctx.resume();
-          }
-        } catch (err) {
-          console.warn('Web Audio initialization error:', err);
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioContext();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
         }
       }
 
-      playNote(freq, startTime, duration) {
+      playTone(freq, startTime, duration) {
         if (!this.ctx || this.isMuted) return;
 
-        const fundamental = this.ctx.createOscillator();
-        const chime = this.ctx.createOscillator();
+        const osc = this.ctx.createOscillator();
+        const overtone = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
-        const chimeGain = this.ctx.createGain();
+        const overtoneGain = this.ctx.createGain();
 
-        fundamental.type = 'sine';
-        fundamental.frequency.setValueAtTime(freq, startTime);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, startTime);
 
-        chime.type = 'triangle';
-        chime.frequency.setValueAtTime(freq * 2, startTime);
-        chimeGain.gain.setValueAtTime(0.07, startTime);
+        overtone.type = 'triangle';
+        overtone.frequency.setValueAtTime(freq * 2, startTime);
+        overtoneGain.gain.setValueAtTime(0.07, startTime);
 
-        gain.gain.setValueAtTime(0.0008, startTime);
-        gain.gain.exponentialRampToValueAtTime(0.2, startTime + 0.025);
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.2, startTime + 0.03);
         gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration * 1.35);
 
-        fundamental.connect(gain);
-        chime.connect(chimeGain);
-        chimeGain.connect(gain);
+        osc.connect(gain);
+        overtone.connect(overtoneGain);
+        overtoneGain.connect(gain);
         gain.connect(this.ctx.destination);
 
-        fundamental.start(startTime);
-        chime.start(startTime);
-        fundamental.stop(startTime + duration * 1.4);
-        chime.stop(startTime + duration * 1.4);
+        osc.start(startTime);
+        overtone.start(startTime);
+        osc.stop(startTime + duration * 1.4);
+        overtone.stop(startTime + duration * 1.4);
       }
 
       start() {
@@ -354,92 +302,242 @@
         if (this.isPlaying) return;
         this.isPlaying = true;
 
-        const beatSec = 0.45;
-        const schedulePhrase = () => {
-          if (!this.isPlaying || !this.ctx) return;
-          let t = this.ctx.currentTime + 0.04;
-          let totalSec = 0;
+        const tempo = 0.46;
+        const scheduleLoop = () => {
+          if (!this.isPlaying) return;
+          let cursor = this.ctx.currentTime + 0.05;
+          let totalDuration = 0;
 
-          for (const [freq, beats] of this.notes) {
-            const dur = beats * beatSec;
-            this.playNote(freq, t, dur);
-            t += dur;
-            totalSec += dur;
+          for (const [freq, beats] of this.melody) {
+            const dur = beats * tempo;
+            this.playTone(freq, cursor, dur);
+            cursor += dur;
+            totalDuration += dur;
           }
 
-          this.loopTimer = setTimeout(schedulePhrase, (totalSec + 0.85) * 1000);
+          const id = setTimeout(scheduleLoop, (totalDuration + 0.85) * 1000);
+          this.timerIds.push(id);
         };
 
-        schedulePhrase();
+        scheduleLoop();
       }
 
       stop() {
         this.isPlaying = false;
-        if (this.loopTimer) {
-          clearTimeout(this.loopTimer);
-          this.loopTimer = null;
-        }
+        this.timerIds.forEach(clearTimeout);
+        this.timerIds = [];
       }
 
       toggleMute() {
+        this.unlock();
         this.isMuted = !this.isMuted;
-        if (!this.isMuted && isCardOpen) {
-          this.start();
-        }
         return this.isMuted;
       }
     }
 
-    const musicBox = new BirthdayMusicBox();
-
-    // Unlock audio on any user pointer/key interaction
-    ['pointerdown', 'keydown', 'touchstart'].forEach((evt) => {
-      window.addEventListener(evt, () => {
-        musicBox.unlock();
-        if (isCardOpen && !musicBox.isMuted && !musicBox.isPlaying) {
-          musicBox.start();
-        }
-      }, { passive: true });
-    });
+    const musicPlayer = new MusicBoxPlayer();
 
     // =========================================================================
-    // 2. PROCEDURAL HIGH-RES CANVAS TEXTURES
+    // 2. PROCEDURAL CANVAS TEXTURES (CAKE COVER & INSIDE GREETING)
     // =========================================================================
+    function createCoverTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024;
+      canvas.height = 1440;
+      const ctx = canvas.getContext('2d');
+
+      // Warm cream-peach cardstock base (calibrated to avoid bloom glare)
+      const bg = ctx.createLinearGradient(0, 0, 1024, 1440);
+      bg.addColorStop(0, '#fdf5e6');
+      bg.addColorStop(0.5, '#fae8cf');
+      bg.addColorStop(1, '#f4d6b3');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1024, 1440);
+
+      // Subtle paper fiber grain
+      ctx.fillStyle = 'rgba(150, 90, 45, 0.035)';
+      for (let i = 0; i < 6000; i++) {
+        ctx.fillRect(Math.random() * 1024, Math.random() * 1440, 2, 2);
+      }
+
+      // Double gold-amber border
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(48, 48, 1024 - 96, 1440 - 96);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(64, 64, 1024 - 128, 1440 - 128);
+
+      // Festive pastel bunting banner at top
+      const flagColors = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#a855f7'];
+      ctx.beginPath();
+      ctx.moveTo(90, 120);
+      ctx.quadraticCurveTo(512, 210, 934, 120);
+      ctx.strokeStyle = '#92400e';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      for (let i = 0; i < 9; i++) {
+        const t = (i + 0.5) / 9;
+        const x = 90 + (934 - 90) * t;
+        const y = 120 + Math.sin(t * Math.PI) * 45;
+        ctx.fillStyle = flagColors[i % flagColors.length];
+        ctx.beginPath();
+        ctx.moveTo(x - 26, y - 4);
+        ctx.lineTo(x + 26, y + 4);
+        ctx.lineTo(x, y + 54);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // --- CUTE COLORFUL LAYERED BIRTHDAY CAKE ---
+      const cx = 512;
+      const baseY = 930;
+
+      // Cake Stand
+      ctx.fillStyle = '#f1f5f9';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(cx, baseY + 18, 250, 34, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(cx - 28, baseY + 35, 56, 75);
+      ctx.beginPath();
+      ctx.ellipse(cx, baseY + 112, 110, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Bottom Tier (Pastel Rose Pink)
+      drawCakeTier(ctx, cx, baseY - 120, 360, 130, '#fb7185', '#fff1f2');
+
+      // Top Tier (Warm Buttercream Yellow)
+      drawCakeTier(ctx, cx, baseY - 235, 250, 115, '#fbbf24', '#fffbeb');
+
+      // Cute Kawaii Smile on Bottom Tier
+      ctx.fillStyle = '#4c1d24';
+      ctx.beginPath();
+      ctx.arc(cx - 52, baseY - 52, 10, 0, Math.PI * 2);
+      ctx.arc(cx + 52, baseY - 52, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(cx - 55, baseY - 55, 3.5, 0, Math.PI * 2);
+      ctx.arc(cx + 49, baseY - 55, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(225, 29, 72, 0.35)';
+      ctx.beginPath();
+      ctx.ellipse(cx - 82, baseY - 38, 16, 10, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx + 82, baseY - 38, 16, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#4c1d24';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(cx, baseY - 45, 20, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+
+      // Three Colorful Candles on Top Tier
+      const candleOffsets = [-65, 0, 65];
+      const candleColors = ['#3b82f6', '#ec4899', '#10b981'];
+      candleOffsets.forEach((dx, idx) => {
+        const kx = cx + dx;
+        const ky = baseY - 315;
+
+        ctx.fillStyle = candleColors[idx];
+        ctx.beginPath();
+        ctx.roundRect(kx - 10, ky, 20, 75, 6);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(255,255,255,0.6)';
+        ctx.fillRect(kx - 10, ky + 18, 20, 8);
+        ctx.fillRect(kx - 10, ky + 42, 20, 8);
+
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(kx, ky);
+        ctx.lineTo(kx, ky - 12);
+        ctx.stroke();
+
+        // Warm glowing candle flame
+        const flameGrad = ctx.createRadialGradient(kx, ky - 26, 2, kx, ky - 26, 28);
+        flameGrad.addColorStop(0, '#ffffff');
+        flameGrad.addColorStop(0.35, '#fde047');
+        flameGrad.addColorStop(0.7, '#f97316');
+        flameGrad.addColorStop(1, 'rgba(249, 115, 22, 0)');
+        ctx.fillStyle = flameGrad;
+        ctx.beginPath();
+        ctx.arc(kx, ky - 26, 28, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.ellipse(kx, ky - 25, 8, 15, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Decorative Stars & Sparkles
+      const starCoords = [
+        [230, 520], [790, 500], [190, 780], [830, 760], [310, 410], [720, 410]
+      ];
+      ctx.fillStyle = '#d97706';
+      starCoords.forEach(([sx, sy]) => drawSparkle(ctx, sx, sy, 16));
+
+      // High-contrast crisp cover typography
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#7c2d12';
+      ctx.font = 'italic 700 54px "Cormorant Garamond", Georgia, serif';
+      ctx.fillText('Wishing You a Magical', cx, 310);
+
+      ctx.fillStyle = '#9a3412';
+      ctx.font = '700 84px "Cormorant Garamond", Georgia, serif';
+      ctx.fillText('HAPPY BIRTHDAY', cx, 395);
+
+      ctx.fillStyle = '#78350f';
+      ctx.font = '600 30px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('CLICK CARD TO OPEN', cx, 1235);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      return tex;
+    }
+
     function drawCakeTier(ctx, cx, topY, width, height, bodyColor, icingColor) {
       const halfW = width / 2;
 
-      // Cake body
       ctx.fillStyle = bodyColor;
       ctx.beginPath();
       ctx.roundRect(cx - halfW, topY, width, height, 22);
       ctx.fill();
 
-      // Frosting drips along top edge
       ctx.fillStyle = icingColor;
       ctx.beginPath();
-      ctx.moveTo(cx - halfW, topY + 12);
-      ctx.lineTo(cx - halfW, topY + 40);
+      ctx.moveTo(cx - halfW, topY + 14);
+      ctx.lineTo(cx - halfW, topY + 42);
       const drips = 7;
       const step = width / drips;
       for (let i = 0; i < drips; i++) {
         const x1 = cx - halfW + i * step;
         const xMid = x1 + step / 2;
         const x2 = x1 + step;
-        const dripDepth = i % 2 === 0 ? 54 : 36;
+        const dripDepth = (i % 2 === 0) ? 54 : 36;
         ctx.quadraticCurveTo(xMid, topY + dripDepth, x2, topY + 34);
       }
-      ctx.lineTo(cx + halfW, topY + 12);
+      ctx.lineTo(cx + halfW, topY + 14);
       ctx.closePath();
       ctx.fill();
 
-      // Top frosting surface
       ctx.fillStyle = icingColor;
       ctx.beginPath();
       ctx.ellipse(cx, topY + 10, halfW, 24, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Colorful sprinkles
-      const sprinkleColors = ['#fb7185', '#38bdf8', '#fbbf24', '#a78bfa', '#34d399'];
+      const sprinkleColors = ['#f43f5e', '#0284c7', '#d97706', '#7c3aed', '#059669'];
       for (let i = 0; i < 18; i++) {
         const sx = cx - halfW + 30 + ((i * 53) % (width - 60));
         const sy = topY + 4 + ((i * 19) % 24);
@@ -472,205 +570,49 @@
       ctx.fill();
     }
 
-    function createCoverTexture() {
-      const canvas = document.createElement('canvas');
-      canvas.width = 1024;
-      canvas.height = 1440;
-      const ctx = canvas.getContext('2d');
-
-      const bg = ctx.createLinearGradient(0, 0, 1024, 1440);
-      bg.addColorStop(0, '#fff7ed');
-      bg.addColorStop(0.5, '#ffedd5');
-      bg.addColorStop(1, '#fed7aa');
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, 1024, 1440);
-
-      // Subtle warm paper grain
-      ctx.fillStyle = 'rgba(180, 110, 60, 0.03)';
-      for (let i = 0; i < 6000; i++) {
-        ctx.fillRect(Math.random() * 1024, Math.random() * 1440, 2, 2);
-      }
-
-      // Gold borders
-      ctx.strokeStyle = '#d97706';
-      ctx.lineWidth = 6;
-      ctx.strokeRect(48, 48, 1024 - 96, 1440 - 96);
-      ctx.lineWidth = 2;
-      ctx.strokeRect(64, 64, 1024 - 128, 1440 - 128);
-
-      // Party bunting flags at top
-      const flagColors = ['#fb7185', '#fbbf24', '#34d399', '#60a5fa', '#c084fc'];
-      ctx.beginPath();
-      ctx.moveTo(90, 120);
-      ctx.quadraticCurveTo(512, 210, 934, 120);
-      ctx.strokeStyle = '#b45309';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      for (let i = 0; i < 9; i++) {
-        const t = (i + 0.5) / 9;
-        const x = 90 + (934 - 90) * t;
-        const y = 120 + Math.sin(t * Math.PI) * 45;
-        ctx.fillStyle = flagColors[i % flagColors.length];
-        ctx.beginPath();
-        ctx.moveTo(x - 26, y - 4);
-        ctx.lineTo(x + 26, y + 4);
-        ctx.lineTo(x, y + 54);
-        ctx.closePath();
-        ctx.fill();
-      }
-
-      // Cute layered cake
-      const cx = 512;
-      const baseY = 930;
-
-      // Cake stand
-      ctx.fillStyle = '#f8fafc';
-      ctx.strokeStyle = '#cbd5e1';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.ellipse(cx, baseY + 18, 250, 34, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = '#e2e8f0';
-      ctx.fillRect(cx - 28, baseY + 35, 56, 75);
-      ctx.beginPath();
-      ctx.ellipse(cx, baseY + 112, 110, 20, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Bottom & top cake tiers
-      drawCakeTier(ctx, cx, baseY - 120, 360, 130, '#fda4af', '#fff1f2');
-      drawCakeTier(ctx, cx, baseY - 235, 250, 115, '#fde68a', '#ffffff');
-
-      // Cute kawaii face on bottom tier
-      ctx.fillStyle = '#4c1d24';
-      ctx.beginPath();
-      ctx.arc(cx - 52, baseY - 52, 10, 0, Math.PI * 2);
-      ctx.arc(cx + 52, baseY - 52, 10, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(cx - 55, baseY - 55, 3.5, 0, Math.PI * 2);
-      ctx.arc(cx + 49, baseY - 55, 3.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = 'rgba(244, 63, 94, 0.38)';
-      ctx.beginPath();
-      ctx.ellipse(cx - 82, baseY - 38, 16, 10, 0, 0, Math.PI * 2);
-      ctx.ellipse(cx + 82, baseY - 38, 16, 10, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = '#4c1d24';
-      ctx.lineWidth = 5;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.arc(cx, baseY - 45, 20, 0.15 * Math.PI, 0.85 * Math.PI);
-      ctx.stroke();
-
-      // Three lit candles with glowing flames
-      const candleOffsets = [-65, 0, 65];
-      const candleColors = ['#60a5fa', '#f472b6', '#34d399'];
-      candleOffsets.forEach((dx, idx) => {
-        const kx = cx + dx;
-        const ky = baseY - 315;
-
-        ctx.fillStyle = candleColors[idx];
-        ctx.beginPath();
-        ctx.roundRect(kx - 10, ky, 20, 75, 6);
-        ctx.fill();
-
-        ctx.fillStyle = 'rgba(255,255,255,0.55)';
-        ctx.fillRect(kx - 10, ky + 18, 20, 8);
-        ctx.fillRect(kx - 10, ky + 42, 20, 8);
-
-        ctx.strokeStyle = '#334155';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(kx, ky);
-        ctx.lineTo(kx, ky - 12);
-        ctx.stroke();
-
-        const flameGrad = ctx.createRadialGradient(kx, ky - 26, 2, kx, ky - 26, 28);
-        flameGrad.addColorStop(0, '#ffffff');
-        flameGrad.addColorStop(0.35, '#fde047');
-        flameGrad.addColorStop(0.7, '#fb923c');
-        flameGrad.addColorStop(1, 'rgba(251, 146, 60, 0)');
-        ctx.fillStyle = flameGrad;
-        ctx.beginPath();
-        ctx.arc(kx, ky - 26, 28, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#fef08a';
-        ctx.beginPath();
-        ctx.ellipse(kx, ky - 25, 8, 15, 0, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      // Sparkles
-      ctx.fillStyle = '#f59e0b';
-      [
-        [230, 520], [790, 500], [190, 780], [830, 760], [310, 410], [720, 410]
-      ].forEach(([sx, sy]) => drawSparkle(ctx, sx, sy, 16));
-
-      // Cover typography
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#9a3412';
-      ctx.font = 'italic 600 54px "Cormorant Garamond", Georgia, serif';
-      ctx.fillText('Wishing You a Magical', cx, 310);
-
-      ctx.fillStyle = '#c2410c';
-      ctx.font = '700 84px "Cormorant Garamond", Georgia, serif';
-      ctx.fillText('HAPPY BIRTHDAY', cx, 395);
-
-      ctx.fillStyle = '#b45309';
-      ctx.font = '500 30px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText('OPEN YOUR HAND TO REVEAL', cx, 1235);
-
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = 8;
-      return tex;
-    }
-
     function createInsideBottomTexture() {
       const canvas = document.createElement('canvas');
       canvas.width = 1024;
       canvas.height = 1440;
       const ctx = canvas.getContext('2d');
 
+      // Warm parchment stationery background (matte tone for crisp text readability)
       const bg = ctx.createLinearGradient(0, 0, 0, 1440);
-      bg.addColorStop(0, '#fffbeb');
-      bg.addColorStop(1, '#fef3c7');
+      bg.addColorStop(0, '#fdf6e7');
+      bg.addColorStop(1, '#f7e6c4');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, 1024, 1440);
 
-      ctx.strokeStyle = '#d97706';
+      // Gold border
+      ctx.strokeStyle = '#b45309';
       ctx.lineWidth = 4;
       ctx.strokeRect(54, 54, 1024 - 108, 1440 - 108);
 
-      ctx.fillStyle = '#fb7185';
+      // Decorative heart
+      ctx.fillStyle = '#e11d48';
       drawHeart2D(ctx, 512, 225, 34);
 
+      // Personalized Greeting
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#9a3412';
-      ctx.font = 'italic 700 74px "Cormorant Garamond", Georgia, serif';
+      ctx.fillStyle = '#6c220c';
+      ctx.font = 'italic 700 76px "Cormorant Garamond", Georgia, serif';
       ctx.fillText('Dear Lois,', 512, 385);
 
-      ctx.fillStyle = '#c2410c';
-      ctx.font = '700 82px "Cormorant Garamond", Georgia, serif';
+      ctx.fillStyle = '#9a3412';
+      ctx.font = '700 84px "Cormorant Garamond", Georgia, serif';
       ctx.fillText('Happy Birthday!', 512, 490);
 
-      ctx.strokeStyle = 'rgba(217, 119, 6, 0.45)';
+      // Divider line
+      ctx.strokeStyle = 'rgba(180, 83, 9, 0.55)';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(280, 555);
       ctx.lineTo(744, 555);
       ctx.stroke();
 
-      ctx.fillStyle = '#57331d';
-      ctx.font = 'italic 600 42px "Cormorant Garamond", Georgia, serif';
+      // Heartfelt Birthday Wishes
+      ctx.fillStyle = '#3b1e0e';
+      ctx.font = 'italic 700 43px "Cormorant Garamond", Georgia, serif';
       const wishes = [
         'May your days be filled with golden',
         'sunshine, endless laughter, and every',
@@ -682,11 +624,13 @@
         ctx.fillText(line, 512, 660 + index * 66);
       });
 
-      ctx.fillStyle = '#9a3412';
-      ctx.font = 'italic 700 64px "Cormorant Garamond", Georgia, serif';
+      // Signature
+      ctx.fillStyle = '#6c220c';
+      ctx.font = 'italic 700 66px "Cormorant Garamond", Georgia, serif';
       ctx.fillText('from Tiffany', 512, 1140);
 
-      ctx.fillStyle = '#f59e0b';
+      // Corner sparkles
+      ctx.fillStyle = '#d97706';
       drawSparkle(ctx, 220, 1125, 14);
       drawSparkle(ctx, 804, 1125, 14);
 
@@ -703,21 +647,21 @@
       const ctx = canvas.getContext('2d');
 
       const bg = ctx.createLinearGradient(0, 0, 0, 1440);
-      bg.addColorStop(0, '#fef3c7');
-      bg.addColorStop(1, '#fffbeb');
+      bg.addColorStop(0, '#f7e6c4');
+      bg.addColorStop(1, '#fdf6e7');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, 1024, 1440);
 
-      ctx.strokeStyle = '#d97706';
+      ctx.strokeStyle = '#b45309';
       ctx.lineWidth = 4;
       ctx.strokeRect(54, 54, 1024 - 108, 1440 - 108);
 
-      const palette = ['#fda4af', '#fcd34d', '#93c5fd', '#c4b5fd', '#6ee7b7'];
+      const palette = ['#fb7185', '#f59e0b', '#60a5fa', '#a78bfa', '#34d399'];
       for (let i = 0; i < 24; i++) {
         const x = 160 + ((i * 197) % 704);
         const y = 180 + ((i * 251) % 1080);
         ctx.fillStyle = palette[i % palette.length];
-        ctx.globalAlpha = 0.45;
+        ctx.globalAlpha = 0.4;
         if (i % 2 === 0) {
           drawHeart2D(ctx, x, y, 22);
         } else {
@@ -727,12 +671,12 @@
       ctx.globalAlpha = 1.0;
 
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#b45309';
-      ctx.font = 'italic 600 54px "Cormorant Garamond", Georgia, serif';
+      ctx.fillStyle = '#7c2d12';
+      ctx.font = 'italic 700 56px "Cormorant Garamond", Georgia, serif';
       ctx.fillText('Make a Wish...', 512, 710);
 
-      ctx.fillStyle = '#d97706';
-      ctx.font = '500 28px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = '#9a3412';
+      ctx.font = '600 28px "Plus Jakarta Sans", sans-serif';
       ctx.fillText('CELEBRATING YOU TODAY & ALWAYS', 512, 775);
 
       const tex = new THREE.CanvasTexture(canvas);
@@ -742,11 +686,11 @@
     }
 
     // =========================================================================
-    // 3. THREE.JS SCENE, CANDLELIGHT & UNREAL BLOOM
+    // 3. THREE.JS SCENE, BALANCED CANDLELIGHT & UNREAL BLOOM
     // =========================================================================
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x120906, 0.045);
+    scene.fog = new THREE.FogExp2(0x120906, 0.042);
 
     const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
     camera.position.set(0, 4.6, 7.2);
@@ -755,17 +699,19 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 0.96;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
+    // High bloom threshold (0.92) & moderate strength (0.32) ensures candle flames glow
+    // warmly while keeping the cream paper card & text 100% crisp and glare-free
     const renderScene = new RenderPass(scene, camera);
     const bloomPass = new UnrealBloomPass(
       new THREE.Vector2(window.innerWidth, window.innerHeight),
-      0.55,
-      0.75,
-      0.72
+      0.32,
+      0.65,
+      0.92
     );
 
     const composer = new EffectComposer(renderer);
@@ -778,27 +724,27 @@
     controls.minDistance = 3.5;
     controls.maxDistance = 13;
     controls.maxPolarAngle = Math.PI * 0.85;
-    controls.target.set(0, 0.4, 0);
+    controls.target.set(0, 0.5, 0);
 
-    // Warm candlelight & ambient lighting
-    const ambientLight = new THREE.AmbientLight(0xffdcb8, 0.55);
+    // Warm candlelight illumination (calibrated to avoid washing out card text)
+    const ambientLight = new THREE.AmbientLight(0xffdcb8, 0.52);
     scene.add(ambientLight);
 
-    const candleLight1 = new THREE.PointLight(0xff9e44, 18, 22, 1.6);
+    const candleLight1 = new THREE.PointLight(0xff9e44, 7.5, 22, 1.6);
     candleLight1.position.set(-2.6, 2.8, 2.4);
     candleLight1.castShadow = true;
     candleLight1.shadow.mapSize.set(1024, 1024);
     scene.add(candleLight1);
 
-    const candleLight2 = new THREE.PointLight(0xffb86c, 14, 20, 1.6);
+    const candleLight2 = new THREE.PointLight(0xffb86c, 6.5, 20, 1.6);
     candleLight2.position.set(2.8, 2.4, -2.0);
     scene.add(candleLight2);
 
-    const cardSpot = new THREE.SpotLight(0xffe8cc, 22, 18, Math.PI / 4, 0.6, 1.2);
+    const cardSpot = new THREE.SpotLight(0xffe8cc, 7.0, 18, Math.PI / 4, 0.7, 1.3);
     cardSpot.position.set(0, 6.5, 3.2);
     scene.add(cardSpot);
 
-    // Background candle orbs with soft halation
+    // Background candlelight bokeh orbs (emissive cores exceed 0.92 bloom threshold)
     const bgCandles = [];
     const candlePositions = [
       [-4.5, 0.6, -3.5], [4.8, 0.8, -3.2], [-3.8, 1.2, -5.2],
@@ -806,17 +752,18 @@
     ];
 
     const flameGeo = new THREE.SphereGeometry(0.11, 16, 16);
-    const flameMat = new THREE.MeshBasicMaterial({ color: 0xffcf70 });
+    const flameMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.8, 0.85) });
     const haloGeo = new THREE.SphereGeometry(0.32, 16, 16);
     const haloMat = new THREE.MeshBasicMaterial({
       color: 0xff8c3b,
       transparent: true,
-      opacity: 0.22
+      opacity: 0.24
     });
 
     candlePositions.forEach(([x, y, z], idx) => {
       const group = new THREE.Group();
       group.position.set(x, y, z);
+
       const core = new THREE.Mesh(flameGeo, flameMat);
       const halo = new THREE.Mesh(haloGeo, haloMat);
       group.add(core, halo);
@@ -842,14 +789,14 @@
       color: 0xffd28a,
       size: 0.065,
       transparent: true,
-      opacity: 0.7,
+      opacity: 0.65,
       blending: THREE.AdditiveBlending
     });
     const dustParticles = new THREE.Points(dustGeo, dustMat);
     scene.add(dustParticles);
 
     // =========================================================================
-    // 4. 3D FOLDING BIRTHDAY CARD
+    // 4. 3D FOLDING BIRTHDAY CARD MESH
     // =========================================================================
     const cardWidth = 3.0;
     const cardHeight = 4.2;
@@ -860,21 +807,22 @@
     const insideTopTex = createInsideTopTexture();
 
     const edgeMat = new THREE.MeshStandardMaterial({
-      color: 0xfde68a,
-      roughness: 0.4,
-      metalness: 0.35
+      color: 0xd97706,
+      roughness: 0.5,
+      metalness: 0.3
     });
 
     const backPaperMat = new THREE.MeshStandardMaterial({
-      color: 0xfff7ed,
-      roughness: 0.75
+      color: 0xfdf5e6,
+      roughness: 0.88
     });
 
+    // Stationary Bottom Base
     const bottomGeo = new THREE.BoxGeometry(cardWidth, cardThickness, cardHeight);
     const bottomMaterials = [
       edgeMat,
       edgeMat,
-      new THREE.MeshStandardMaterial({ map: insideBottomTex, roughness: 0.65 }),
+      new THREE.MeshStandardMaterial({ map: insideBottomTex, roughness: 0.9, metalness: 0.0 }),
       backPaperMat,
       edgeMat,
       edgeMat
@@ -883,6 +831,7 @@
     bottomMesh.receiveShadow = true;
     bottomMesh.castShadow = true;
 
+    // Hinged Top Cover Flap
     const hingePivot = new THREE.Group();
     hingePivot.position.set(0, cardThickness, -cardHeight / 2);
 
@@ -890,8 +839,8 @@
     const topMaterials = [
       edgeMat,
       edgeMat,
-      new THREE.MeshStandardMaterial({ map: coverTex, roughness: 0.55 }),
-      new THREE.MeshStandardMaterial({ map: insideTopTex, roughness: 0.65 }),
+      new THREE.MeshStandardMaterial({ map: coverTex, roughness: 0.88, metalness: 0.0 }),
+      new THREE.MeshStandardMaterial({ map: insideTopTex, roughness: 0.9, metalness: 0.0 }),
       edgeMat,
       edgeMat
     ];
@@ -907,8 +856,161 @@
     cardRoot.rotation.x = 0.22;
     scene.add(cardRoot);
 
+    const interactiveCardMeshes = [bottomMesh, topMesh];
+
     // =========================================================================
-    // 5. 3D HEARTS & COLORFUL RIBBON BURST
+    // 5. FLOATING 3D POLAROID PHOTO FRAMES BEHIND THE CARD
+    // =========================================================================
+    function createPlaceholderPolaroidTexture(index) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      const palettes = [
+        ['#fda4af', '#fed7aa', 'Best Memories'],
+        ['#93c5fd', '#ddd6fe', 'Golden Days'],
+        ['#fcd34d', '#fca5a5', 'Sweet Moments'],
+        ['#6ee7b7', '#bae6fd', 'Happy Birthday!']
+      ];
+      const [c1, c2, caption] = palettes[index % palettes.length];
+
+      const grad = ctx.createLinearGradient(0, 0, 512, 512);
+      grad.addColorStop(0, c1);
+      grad.addColorStop(1, c2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 512);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+      drawHeart2D(ctx, 256, 175, 48);
+      drawSparkle(ctx, 130, 140, 16);
+      drawSparkle(ctx, 390, 350, 18);
+
+      ctx.fillStyle = 'rgba(76, 29, 36, 0.8)';
+      ctx.font = 'italic 700 42px "Cormorant Garamond", Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(caption, 256, 365);
+
+      ctx.font = '500 20px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Click "Add Photos" to customize', 256, 412);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const polaroidFrames = [];
+    const polaroidGroup = new THREE.Group();
+    scene.add(polaroidGroup);
+
+    const polaroidLayout = [
+      { pos: [-2.85, 1.35, -3.15], rot: [0.06, 0.34, 0.08] },
+      { pos: [-1.15, 2.35, -3.85], rot: [0.08, 0.14, -0.06] },
+      { pos: [1.15, 2.35, -3.85], rot: [0.08, -0.14, 0.06] },
+      { pos: [2.85, 1.35, -3.15], rot: [0.06, -0.34, -0.08] }
+    ];
+
+    const frameOuterGeo = new THREE.BoxGeometry(1.44, 1.74, 0.045);
+    const frameOuterMat = new THREE.MeshStandardMaterial({
+      color: 0xfdf5e6,
+      roughness: 0.85,
+      metalness: 0.05
+    });
+    const goldTrimGeo = new THREE.BoxGeometry(1.48, 1.78, 0.03);
+    const goldTrimMat = new THREE.MeshStandardMaterial({
+      color: 0xd97706,
+      roughness: 0.45,
+      metalness: 0.4
+    });
+    const photoPlaneGeo = new THREE.PlaneGeometry(1.24, 1.24);
+
+    polaroidLayout.forEach((cfg, idx) => {
+      const holder = new THREE.Group();
+      holder.position.set(...cfg.pos);
+      holder.rotation.set(...cfg.rot);
+
+      const goldBacking = new THREE.Mesh(goldTrimGeo, goldTrimMat);
+      goldBacking.position.z = -0.01;
+      holder.add(goldBacking);
+
+      const backing = new THREE.Mesh(frameOuterGeo, frameOuterMat);
+      backing.castShadow = true;
+      backing.receiveShadow = true;
+      holder.add(backing);
+
+      const photoMat = new THREE.MeshStandardMaterial({
+        map: createPlaceholderPolaroidTexture(idx),
+        roughness: 0.85,
+        metalness: 0.0
+      });
+      const photoMesh = new THREE.Mesh(photoPlaneGeo, photoMat);
+      photoMesh.position.set(0, 0.14, 0.025);
+      holder.add(photoMesh);
+
+      polaroidGroup.add(holder);
+      polaroidFrames.push({
+        holder,
+        photoMat,
+        baseY: cfg.pos[1],
+        baseRotZ: cfg.rot[2],
+        phase: idx * 1.45
+      });
+    });
+
+    const textureLoader = new THREE.TextureLoader();
+
+    function applyPhotoToFrame(frameIndex, imageUrl) {
+      const target = polaroidFrames[frameIndex % polaroidFrames.length];
+      if (!target) return;
+      textureLoader.load(
+        imageUrl,
+        (loadedTex) => {
+          loadedTex.colorSpace = THREE.SRGBColorSpace;
+          const img = loadedTex.image;
+          if (img && img.width && img.height) {
+            const aspect = img.width / img.height;
+            if (aspect > 1) {
+              loadedTex.repeat.set(1 / aspect, 1);
+              loadedTex.offset.set((1 - 1 / aspect) / 2, 0);
+            } else if (aspect < 1) {
+              loadedTex.repeat.set(1, aspect);
+              loadedTex.offset.set(0, (1 - aspect) / 2);
+            }
+          }
+          if (target.photoMat.map) {
+            target.photoMat.map.dispose();
+          }
+          target.photoMat.map = loadedTex;
+          target.photoMat.needsUpdate = true;
+        },
+        undefined,
+        (err) => console.warn('Could not load photo:', imageUrl, err)
+      );
+    }
+
+    DEFAULT_PHOTO_URLS.forEach((url, idx) => {
+      if (url) applyPhotoToFrame(idx, url);
+    });
+
+    const photosBtn = document.getElementById('photos-btn');
+    const photoUploadInput = document.getElementById('photo-upload-input');
+
+    photosBtn.addEventListener('click', () => {
+      photoUploadInput.click();
+    });
+
+    photoUploadInput.addEventListener('change', (event) => {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      files.slice(0, polaroidFrames.length).forEach((file, idx) => {
+        const objectUrl = URL.createObjectURL(file);
+        applyPhotoToFrame(idx, objectUrl);
+      });
+      photoUploadInput.value = '';
+    });
+
+    // =========================================================================
+    // 6. 3D EXTRUDED HEARTS & TWISTED CONFETTI RIBBONS BURST
     // =========================================================================
     const burstParticles = [];
     const particleGroup = new THREE.Group();
@@ -941,35 +1043,43 @@
     }
     ribbonGeo.computeVertexNormals();
 
-    const partyColors = [0xff5e7e, 0xffbe0b, 0x3a86ff, 0x8338ec, 0x06d6a0, 0xfb5607];
+    const partyColors = [
+      0xff5e7e,
+      0xffbe0b,
+      0x3a86ff,
+      0x8338ec,
+      0x06d6a0,
+      0xfb5607
+    ];
 
-    function triggerBurst() {
+    function triggerHeartAndRibbonBurst() {
       while (particleGroup.children.length > 0) {
         particleGroup.remove(particleGroup.children[0]);
       }
       burstParticles.length = 0;
 
-      const total = 95;
-      for (let i = 0; i < total; i++) {
+      const totalCount = 95;
+      for (let i = 0; i < totalCount; i++) {
         const isHeart = i % 2 === 0;
         const color = partyColors[i % partyColors.length];
         const mat = new THREE.MeshStandardMaterial({
           color,
           emissive: color,
-          emissiveIntensity: 0.32,
-          roughness: 0.35,
+          emissiveIntensity: 0.25,
+          roughness: 0.4,
           metalness: 0.2,
           side: THREE.DoubleSide
         });
 
         const mesh = new THREE.Mesh(isHeart ? heartGeo : ribbonGeo, mat);
+
         mesh.position.set(
           (Math.random() - 0.5) * 1.8,
           0.25 + Math.random() * 0.3,
           -0.4 + (Math.random() - 0.5) * 0.9
         );
 
-        const scale = isHeart ? 0.85 + Math.random() * 0.9 : 0.9 + Math.random() * 0.8;
+        const scale = isHeart ? (0.85 + Math.random() * 0.9) : (0.9 + Math.random() * 0.8);
         mesh.scale.setScalar(scale);
 
         const angle = Math.random() * Math.PI * 2;
@@ -999,7 +1109,7 @@
     }
 
     // =========================================================================
-    // 6. CARD STATE & UI CONTROLS
+    // 7. CLICK-TO-OPEN RAYCASTING & STATE TRANSITIONS
     // =========================================================================
     let isCardOpen = false;
     let targetHingeAngle = 0;
@@ -1007,18 +1117,21 @@
 
     const toggleBtn = document.getElementById('toggle-card-btn');
     const audioBtn = document.getElementById('audio-btn');
-    const statusText = document.getElementById('status-text');
-    const statusDot = document.getElementById('status-dot');
+    const hintLabel = document.getElementById('hint-label');
 
     function setCardState(open) {
       if (isCardOpen === open) return;
       isCardOpen = open;
       targetHingeAngle = isCardOpen ? -2.05 : 0;
       toggleBtn.textContent = isCardOpen ? 'Close Card' : 'Open Card';
+      hintLabel.textContent = isCardOpen
+        ? 'Tap card to fold &bull; Drag to rotate'
+        : 'Tap card or button to unfold';
+      hintLabel.innerHTML = hintLabel.textContent;
 
       if (isCardOpen) {
-        triggerBurst();
-        musicBox.start();
+        triggerHeartAndRibbonBurst();
+        musicPlayer.start();
       }
     }
 
@@ -1027,129 +1140,58 @@
     });
 
     audioBtn.addEventListener('click', () => {
-      const muted = musicBox.toggleMute();
+      const muted = musicPlayer.toggleMute();
       audioBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
     });
 
-    // =========================================================================
-    // 7. MEDIAPIPE HANDS GESTURE RECOGNITION
-    // =========================================================================
-    const videoElement = document.getElementById('input_video');
-    const overlayCanvas = document.getElementById('output_canvas');
-    const overlayCtx = overlayCanvas.getContext('2d');
-    const gestureLabel = document.getElementById('gesture-label');
+    // Raycaster to detect direct clicks/taps on the 3D card vs OrbitControls drag
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    let pointerDownPos = { x: 0, y: 0 };
+    let pointerDownTime = 0;
 
-    let openFrames = 0;
-    let closedFrames = 0;
-    const GESTURE_THRESHOLD = 6;
-
-    function classifyHand(landmarks) {
-      const wrist = landmarks[0];
-      const fingerTips = [8, 12, 16, 20];
-      const fingerPips = [6, 10, 14, 18];
-
-      let extendedCount = 0;
-      for (let i = 0; i < 4; i++) {
-        const tip = landmarks[fingerTips[i]];
-        const pip = landmarks[fingerPips[i]];
-        const tipDist = Math.hypot(tip.x - wrist.x, tip.y - wrist.y);
-        const pipDist = Math.hypot(pip.x - wrist.x, pip.y - wrist.y);
-        if (tipDist > pipDist * 1.15) {
-          extendedCount++;
-        }
-      }
-
-      const thumbTip = landmarks[4];
-      const thumbIp = landmarks[3];
-      const pinkyMcp = landmarks[17];
-      if (
-        Math.hypot(thumbTip.x - pinkyMcp.x, thumbTip.y - pinkyMcp.y) >
-        Math.hypot(thumbIp.x - pinkyMcp.x, thumbIp.y - pinkyMcp.y) * 1.1
-      ) {
-        extendedCount++;
-      }
-
-      if (extendedCount >= 4) return 'OPEN';
-      if (extendedCount <= 1) return 'CLOSED';
-      return 'NEUTRAL';
+    function updatePointerNDC(clientX, clientY) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
     }
 
-    function onHandResults(results) {
-      overlayCanvas.width = videoElement.videoWidth || 320;
-      overlayCanvas.height = videoElement.videoHeight || 240;
-      overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
-
-      if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
-        const landmarks = results.multiHandLandmarks[0];
-        drawConnectors(overlayCtx, landmarks, HAND_CONNECTIONS, { color: '#fbbf24', lineWidth: 2 });
-        drawLandmarks(overlayCtx, landmarks, { color: '#fb7185', lineWidth: 1, radius: 2.5 });
-
-        const gesture = classifyHand(landmarks);
-        if (gesture === 'OPEN') {
-          openFrames++;
-          closedFrames = 0;
-          gestureLabel.textContent = 'Open Hand: Unfolding';
-          if (openFrames >= GESTURE_THRESHOLD) {
-            setCardState(true);
-          }
-        } else if (gesture === 'CLOSED') {
-          closedFrames++;
-          openFrames = 0;
-          gestureLabel.textContent = 'Closed Fist: Folding';
-          if (closedFrames >= GESTURE_THRESHOLD) {
-            setCardState(false);
-          }
-        } else {
-          gestureLabel.textContent = 'Hand Detected';
-        }
-      } else {
-        openFrames = 0;
-        closedFrames = 0;
-        gestureLabel.textContent = 'Show hand to camera';
-      }
+    function isPointerOverCard(clientX, clientY) {
+      updatePointerNDC(clientX, clientY);
+      raycaster.setFromCamera(pointerNDC, camera);
+      const hits = raycaster.intersectObjects(interactiveCardMeshes, false);
+      return hits.length > 0;
     }
 
-    async function initHands() {
-      try {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof Hands === 'undefined') {
-          throw new Error('Camera or MediaPipe Hands unavailable');
-        }
-
-        const hands = new Hands({
-          locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
-        });
-
-        hands.setOptions({
-          maxNumHands: 1,
-          modelComplexity: 1,
-          minDetectionConfidence: 0.65,
-          minTrackingConfidence: 0.6
-        });
-
-        hands.onResults(onHandResults);
-
-        const cam = new Camera(videoElement, {
-          onFrame: async () => {
-            await hands.send({ image: videoElement });
-          },
-          width: 320,
-          height: 240
-        });
-
-        await cam.start();
-        statusDot.classList.add('active');
-        statusText.textContent = 'Camera Ready — Open your hand to unfold';
-      } catch (err) {
-        console.warn('Hand tracking fallback active:', err);
-        statusText.textContent = 'Use "Open Card" button or drag to rotate';
-        document.getElementById('webcam-box').style.display = 'none';
+    renderer.domElement.addEventListener('pointermove', (event) => {
+      if (event.pointerType === 'mouse') {
+        const hovering = isPointerOverCard(event.clientX, event.clientY);
+        container.classList.toggle('pointer-hover', hovering);
       }
-    }
+    });
 
-    initHands();
+    renderer.domElement.addEventListener('pointerdown', (event) => {
+      pointerDownPos = { x: event.clientX, y: event.clientY };
+      pointerDownTime = performance.now();
+    });
+
+    renderer.domElement.addEventListener('pointerup', (event) => {
+      const moveDist = Math.hypot(
+        event.clientX - pointerDownPos.x,
+        event.clientY - pointerDownPos.y
+      );
+      const elapsedMs = performance.now() - pointerDownTime;
+
+      // Distinguish a clean click/tap (< 8px movement, < 450ms) from a camera drag
+      if (moveDist < 8 && elapsedMs < 450) {
+        if (isPointerOverCard(event.clientX, event.clientY)) {
+          setCardState(!isCardOpen);
+        }
+      }
+    });
 
     // =========================================================================
-    // 8. ANIMATION LOOP & RESIZE
+    // 8. ANIMATION LOOP
     // =========================================================================
     const clock = new THREE.Clock();
 
@@ -1159,15 +1201,18 @@
       const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
 
+      // Smooth card hinge folding/unfolding
       currentHingeAngle += (targetHingeAngle - currentHingeAngle) * Math.min(1, dt * 6.5);
       hingePivot.rotation.x = currentHingeAngle;
-      cardRoot.position.y = Math.sin(elapsed * 1.4) * 0.06;
 
-      // Candlelight flicker
-      const flicker1 = Math.sin(elapsed * 9.5) * 0.8 + Math.cos(elapsed * 15.2) * 0.5;
-      const flicker2 = Math.cos(elapsed * 8.1) * 0.7 + Math.sin(elapsed * 13.7) * 0.4;
-      candleLight1.intensity = 17.5 + flicker1 * 2.2;
-      candleLight2.intensity = 13.5 + flicker2 * 1.8;
+      // Subtle floating hover on card
+      cardRoot.position.y = Math.sin(elapsed * 1.4) * 0.055;
+
+      // Warm candlelight flicker
+      const flicker1 = Math.sin(elapsed * 9.5) * 0.45 + Math.cos(elapsed * 15.2) * 0.25;
+      const flicker2 = Math.cos(elapsed * 8.1) * 0.4 + Math.sin(elapsed * 13.7) * 0.2;
+      candleLight1.intensity = 7.5 + flicker1;
+      candleLight2.intensity = 6.5 + flicker2;
 
       bgCandles.forEach((c) => {
         const wave = Math.sin(elapsed * 3.2 + c.phase);
@@ -1176,7 +1221,13 @@
         c.group.children[1].scale.setScalar(pulseScale);
       });
 
-      // Floating golden dust motes
+      // Gentle bobbing & swaying for Polaroid photo frames behind the card
+      polaroidFrames.forEach((frame) => {
+        frame.holder.position.y = frame.baseY + Math.sin(elapsed * 1.25 + frame.phase) * 0.07;
+        frame.holder.rotation.z = frame.baseRotZ + Math.sin(elapsed * 0.9 + frame.phase) * 0.025;
+      });
+
+      // Drifting golden dust motes
       const dPos = dustGeo.attributes.position.array;
       for (let i = 0; i < dustCount; i++) {
         dPos[i * 3 + 1] += dustSpeeds[i] * dt;
@@ -1187,7 +1238,7 @@
       }
       dustGeo.attributes.position.needsUpdate = true;
 
-      // Burst hearts & ribbons physics
+      // 3D hearts & confetti ribbons physics
       for (let i = burstParticles.length - 1; i >= 0; i--) {
         const p = burstParticles[i];
         p.life -= p.decay * dt;
@@ -1218,6 +1269,9 @@
 
     animate();
 
+    // =========================================================================
+    // 9. RESPONSIVE RESIZE HANDLER
+    // =========================================================================
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
